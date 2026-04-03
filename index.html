@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>MLBB Invite 💖</title>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: pink;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+      }
+
+      .box {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border: 3px solid red;
+        padding: 30px;
+        border-radius: 20px;
+        background: white;
+        text-align: center;
+      }
+
+      .buttons {
+        margin-top: 20px;
+        position: relative;
+        height: 60px;
+      }
+
+      button {
+        padding: 10px 20px;
+        margin: 10px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      #yes {
+        background: red;
+        color: white;
+      }
+
+      #no {
+        background: gray;
+        color: white;
+        position: absolute;
+      }
+
+      /* Сердечки */
+      .hearts span {
+        position: absolute;
+        color: red;
+        animation: float 5s linear infinite;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(100vh);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-10vh);
+          opacity: 0;
+        }
+      }
+
+      /* Результат */
+      .result {
+        display: none;
+        text-align: center;
+        color: red;
+      }
+
+      video {
+        width: 300px;
+        margin-top: 20px;
+        border-radius: 15px;
+      }
+
+      canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hearts"></div>
+
+    <div class="box" id="box">
+      <p>Давай сегодня сыграем в MLBB? 💕</p>
+      <div class="buttons">
+        <button id="yes">Да 💖</button>
+        <button id="no">Нет 💔</button>
+      </div>
+    </div>
+
+    <div class="result" id="result">
+      <h1>УРААА 💖🎆</h1>
+
+      <!-- ВАЖНО: имя файла должно совпадать -->
+      <video controls autoplay muted>
+        <source src="video.mp4" type="video/mp4" />
+      </video>
+
+      <canvas id="fireworks"></canvas>
+    </div>
+
+    <script>
+      let yesBtn = document.getElementById("yes");
+      let noBtn = document.getElementById("no");
+      let box = document.getElementById("box");
+      let result = document.getElementById("result");
+
+      /* Убегающая кнопка */
+      noBtn.addEventListener("mouseover", () => {
+        let x = Math.random() * 300 - 150;
+        let y = Math.random() * 200 - 100;
+        noBtn.style.transform = `translate(${x}px, ${y}px)`;
+      });
+
+      /* Нажали ДА */
+      yesBtn.addEventListener("click", () => {
+        box.style.display = "none";
+        result.style.display = "block";
+        startFireworks();
+      });
+
+      /* Сердечки */
+      let heartsContainer = document.querySelector(".hearts");
+
+      setInterval(() => {
+        let heart = document.createElement("span");
+        heart.innerHTML = "❤";
+
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = Math.random() * 20 + 10 + "px";
+
+        heartsContainer.appendChild(heart);
+
+        setTimeout(() => {
+          heart.remove();
+        }, 5000);
+      }, 300);
+
+      /* Фейерверки */
+      function startFireworks() {
+        const canvas = document.getElementById("fireworks");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+
+        function createFirework() {
+          for (let i = 0; i < 50; i++) {
+            particles.push({
+              x: canvas.width / 2,
+              y: canvas.height / 2,
+              dx: (Math.random() - 0.5) * 6,
+              dy: (Math.random() - 0.5) * 6,
+              life: 100,
+            });
+          }
+        }
+
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          particles.forEach((p, i) => {
+            p.x += p.dx;
+            p.y += p.dy;
+            p.life--;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = "red";
+            ctx.fill();
+
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+            }
+          });
+
+          requestAnimationFrame(animate);
+        }
+
+        setInterval(createFirework, 700);
+        animate();
+      }
+    </script>
+  </body>
+</html>
